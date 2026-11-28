@@ -54,7 +54,7 @@ a{color:var(--pri);font-size:14px}.c{text-align:center;margin-top:12px}[hidden]{
  <div class="key" id="kv"></div>
  <button id="bK" type="button">Já guardei, continuar</button>
 </div>
-<p id="ld" class="sub" hidden>Entrando…</p>
+<div id="ld" hidden><p class="sub" id="ldm">Entrando…</p><button id="bT" type="button" hidden>Tentar de novo</button></div>
 </main>
 <script>
 (function(){
@@ -95,7 +95,12 @@ $('fR').onsubmit=async function(ev){ev.preventDefault();var E=$('eR'),B=$('bR');
  try{var d=await deriva(un,np),r=await call('recuperarSenha',un,ch,d);$('kv').textContent=r.chave;$('u').value=un;['rk','rp','rc'].forEach(function(i){$(i).value=''});ver('fK')}
  catch(e){erro(E,e.message)}finally{B.disabled=false;B.textContent='Trocar senha'}};
 $('bK').onclick=function(){ver('fL');erro($('eL'),'Senha alterada. Entre com a nova senha.',true)};
-(async function(){var t=lerTok();if(!t)return;ver('ld');try{await abreApp(t)}catch(e){try{sessionStorage.removeItem(SK);localStorage.removeItem(SK)}catch(x){}ver('fL');erro($('eL'),/Sessão expirada/.test(e.message)?'Sessão expirada. Entre novamente.':e.message)}})();
+async function auto(){var t=lerTok();if(!t)return;ver('ld');$('bT').hidden=true;$('ldm').textContent='Entrando…';
+ for(var i=0;i<3;i++){try{await abreApp(t);return}catch(e){
+  if(/Sessão expirada/.test(e.message)){try{sessionStorage.removeItem(SK);localStorage.removeItem(SK)}catch(x){}ver('fL');erro($('eL'),'Sessão expirada. Entre novamente.');return}
+  if(i<2)await new Promise(function(r){setTimeout(r,1500)})}}
+ ver('ld');$('ldm').textContent='Não consegui conectar ao servidor. Você continua conectado; confira a internet e tente de novo.';$('bT').hidden=false}
+$('bT').onclick=auto;auto();
 if('serviceWorker' in navigator)addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 })();
 </script></body></html>
